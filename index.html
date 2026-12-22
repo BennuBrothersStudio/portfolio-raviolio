@@ -4,660 +4,689 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Osei Bennu — Game Designer & Developer</title>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Bebas+Neue&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Shantell+Sans:wght@400;600&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Martian+Mono:wght@400;600&display=swap" rel="stylesheet" />
   <style>
+    /* ─────────────────────────────────────────────
+       THEME: game design notebook × 90s instruction manual
+       graph paper, ink, marker red, highlighter yellow
+       ───────────────────────────────────────────── */
     :root {
-      --black: #0a0a0a;
-      --offwhite: #f0ece2;
-      --yellow: #f5d90a;
-      --red: #e8294a;
-      --blue: #1a6eff;
-      --green: #00d97e;
-      --purple: #9b59ff;
-      --card-bg: #141414;
-      --border: #2a2a2a;
+      --paper: #f3eedf;
+      --paper-hi: #fbf8ef;
+      --ink: #17163a;
+      --ink-70: rgba(23, 22, 58, 0.74);
+      --ink-45: rgba(23, 22, 58, 0.45);
+      --grid: rgba(37, 70, 255, 0.08);
+      --grid-major: rgba(37, 70, 255, 0.14);
+      --red: #ff3b2f;
+      --hl: #ffe14d;
+      --blue: #2546ff;
+      --green: #12a150;
+      --orange: #ff8a1f;
+
+      --display: 'Bungee', 'Arial Black', sans-serif;
+      --body: 'Atkinson Hyperlegible', Georgia, serif;
+      --mono: 'Martian Mono', ui-monospace, monospace;
+      --hand: 'Shantell Sans', 'Comic Sans MS', cursive;
+
+      --shadow: 6px 6px 0 var(--ink);
+      --shadow-sm: 4px 4px 0 var(--ink);
     }
 
     * { margin: 0; padding: 0; box-sizing: border-box; }
-
     html { scroll-behavior: smooth; }
 
     body {
-      background: var(--black);
-      color: var(--offwhite);
-      font-family: 'DM Sans', sans-serif;
-      font-weight: 300;
+      background-color: var(--paper);
+      background-image:
+        linear-gradient(var(--grid-major) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+        linear-gradient(var(--grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+      background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+      color: var(--ink);
+      font-family: var(--body);
+      font-size: 1.05rem;
+      line-height: 1.7;
       overflow-x: hidden;
-      cursor: default;
     }
 
-    /* NOISE TEXTURE OVERLAY */
+    /* notebook margin line */
     body::before {
       content: '';
       position: fixed;
-      inset: 0;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      top: 0; bottom: 0;
+      left: 2.25rem;
+      width: 2px;
+      background: var(--red);
+      opacity: 0.3;
       pointer-events: none;
-      z-index: 1000;
-      opacity: 0.4;
+      z-index: 0;
     }
+
+    a { color: inherit; }
+
+    .hl {
+      background: linear-gradient(transparent 52%, var(--hl) 52% 92%, transparent 92%);
+      padding: 0 0.15em;
+      font-weight: 700;
+      font-style: normal;
+    }
+
+    .hand {
+      font-family: var(--hand);
+      color: var(--red);
+      font-weight: 600;
+      font-size: 1rem;
+      line-height: 1.2;
+    }
+
+    /* ── BUTTONS ── */
+    .btn {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      text-decoration: none;
+      padding: 0.85rem 1.3rem;
+      border: 2px solid var(--ink);
+      background: var(--paper-hi);
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
+    }
+    .btn:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ink); }
+    .btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+    .btn-primary { background: var(--red); color: var(--paper-hi); }
+    .btn-primary:hover { background: var(--ink); color: var(--hl); }
+    .btn-ghost:hover { background: var(--hl); }
+    .btn-disabled { opacity: 0.45; pointer-events: none; box-shadow: none; border-style: dashed; }
+
+    .btn-row { display: flex; gap: 1rem; flex-wrap: wrap; }
 
     /* ── HEADER ── */
     header {
       min-height: 100vh;
       display: grid;
       grid-template-rows: auto 1fr auto;
-      padding: 2rem 3rem;
+      padding: 2rem 3rem 2.5rem 4.5rem;
       position: relative;
-      overflow: hidden;
-    }
-
-    header::after {
-      content: '';
-      position: absolute;
-      bottom: -200px;
-      right: -200px;
-      width: 600px;
-      height: 600px;
-      background: radial-gradient(circle, rgba(245,217,10,0.08) 0%, transparent 70%);
-      pointer-events: none;
+      z-index: 1;
     }
 
     .header-top {
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
-      animation: fadeDown 0.8s ease both;
+      align-items: center;
+      gap: 1rem;
     }
 
     .logo {
-      font-family: 'Space Mono', monospace;
-      font-size: 0.75rem;
-      color: var(--yellow);
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-    }
-
-    nav {
-      display: flex;
-      gap: 2rem;
-      font-family: 'Space Mono', monospace;
-      font-size: 0.7rem;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 600;
       letter-spacing: 0.08em;
       text-transform: uppercase;
+      background: var(--ink);
+      color: var(--paper);
+      padding: 0.45rem 0.8rem;
     }
 
+    nav { display: flex; gap: 0.4rem; flex-wrap: wrap; }
     nav a {
-      color: var(--offwhite);
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
       text-decoration: none;
-      opacity: 0.5;
-      transition: opacity 0.2s, color 0.2s;
+      padding: 0.4rem 0.7rem;
+      border: 2px solid transparent;
+      transition: border-color 0.15s, background 0.15s;
     }
-
-    nav a:hover { opacity: 1; color: var(--yellow); }
+    nav a:hover { border-color: var(--ink); background: var(--hl); }
 
     .hero {
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 1.5rem;
-      padding: 4rem 0;
-      animation: fadeUp 1s ease 0.2s both;
+      display: grid;
+      grid-template-columns: 1.35fr 0.65fr;
+      gap: 3rem;
+      align-items: center;
+      padding: 3rem 0;
     }
 
     .hero-label {
-      font-family: 'Space Mono', monospace;
-      font-size: 0.7rem;
-      letter-spacing: 0.2em;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
       text-transform: uppercase;
-      color: var(--yellow);
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      gap: 0.75rem;
+      gap: 0.6rem;
+      margin-bottom: 1rem;
     }
-
     .hero-label::before {
-      content: '';
-      display: inline-block;
-      width: 2rem;
-      height: 1px;
-      background: var(--yellow);
+      content: 'P1';
+      font-family: var(--display);
+      font-size: 0.8rem;
+      letter-spacing: 0;
+      background: var(--red);
+      color: var(--paper-hi);
+      padding: 0.15rem 0.45rem;
+      border: 2px solid var(--ink);
     }
 
     h1 {
-      font-family: 'Bebas Neue', sans-serif;
-      font-size: clamp(4rem, 12vw, 10rem);
-      line-height: 0.9;
-      letter-spacing: 0.02em;
-      color: var(--offwhite);
+      font-family: var(--display);
+      font-weight: 400;
+      font-size: clamp(3.6rem, 11vw, 8.5rem);
+      line-height: 0.88;
+      color: var(--ink);
+      text-shadow: 5px 5px 0 var(--hl);
     }
-
     h1 span {
-      color: var(--yellow);
       display: block;
+      color: var(--red);
+      text-shadow: 5px 5px 0 var(--ink);
     }
 
     .hero-bio {
-      max-width: 540px;
-      font-size: 1.05rem;
-      line-height: 1.7;
-      color: rgba(240,236,226,0.75);
-      margin-top: 0.5rem;
+      max-width: 560px;
+      font-size: 1.12rem;
+      line-height: 1.75;
+      color: var(--ink-70);
+      margin: 1.75rem 0 2rem;
     }
+    .hero-bio em { color: var(--ink); }
 
-    .hero-bio em {
-      color: var(--offwhite);
-      font-style: normal;
-      font-weight: 500;
+    /* stickman doodle panel */
+    .doodle {
+      background: var(--paper-hi);
+      border: 2px solid var(--ink);
+      box-shadow: var(--shadow);
+      padding: 1.25rem 1.25rem 0.75rem;
+      position: relative;
+      transform: rotate(2deg);
+      max-width: 300px;
+      justify-self: center;
     }
-
-    .hero-cta {
-      display: flex;
-      gap: 1rem;
-      flex-wrap: wrap;
-      margin-top: 1rem;
+    .doodle::before {
+      content: '';
+      position: absolute;
+      top: -12px; left: 50%;
+      width: 90px; height: 24px;
+      transform: translateX(-50%) rotate(-3deg);
+      background: rgba(255, 225, 77, 0.75);
+      border-left: 1px dashed rgba(23,22,58,0.2);
+      border-right: 1px dashed rgba(23,22,58,0.2);
     }
-
-    .btn {
-      font-family: 'Space Mono', monospace;
-      font-size: 0.72rem;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      text-decoration: none;
-      padding: 0.8rem 1.6rem;
-      border: 1px solid;
-      transition: all 0.2s;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    .btn-primary {
-      background: var(--yellow);
-      color: var(--black);
-      border-color: var(--yellow);
-      font-weight: 700;
-    }
-
-    .btn-primary:hover { background: transparent; color: var(--yellow); }
-
-    .btn-ghost {
-      background: transparent;
-      color: var(--offwhite);
-      border-color: var(--border);
-    }
-
-    .btn-ghost:hover { border-color: var(--offwhite); }
+    .doodle svg { width: 100%; height: auto; display: block; }
+    .doodle .stick { animation: bob 1.6s ease-in-out infinite; transform-origin: 50% 100%; }
+    .doodle .jab { animation: jab 1.6s ease-in-out infinite; }
+    .doodle .hand { text-align: center; padding-top: 0.25rem; transform: rotate(-2deg); }
 
     .header-bottom {
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
-      animation: fadeUp 1s ease 0.4s both;
+      gap: 2rem;
     }
 
-    .stat-row {
-      display: flex;
-      gap: 3rem;
-    }
-
+    .stat-row { display: flex; gap: 1rem; flex-wrap: wrap; }
     .stat {
+      background: var(--paper-hi);
+      border: 2px solid var(--ink);
+      box-shadow: var(--shadow-sm);
+      padding: 0.7rem 1rem 0.6rem;
+      min-width: 118px;
       display: flex;
       flex-direction: column;
-      gap: 0.2rem;
+      gap: 0.25rem;
     }
-
-    .stat-num {
-      font-family: 'Bebas Neue', sans-serif;
-      font-size: 2rem;
-      color: var(--yellow);
-      line-height: 1;
-    }
-
+    .stat-num { font-family: var(--display); font-size: 1.9rem; line-height: 1; }
+    .stat:nth-child(1) .stat-num { color: var(--red); }
+    .stat:nth-child(2) .stat-num { color: var(--blue); }
+    .stat:nth-child(3) .stat-num { color: var(--green); }
+    .stat:nth-child(4) .stat-num { color: var(--orange); }
     .stat-label {
-      font-family: 'Space Mono', monospace;
-      font-size: 0.62rem;
-      letter-spacing: 0.1em;
+      font-family: var(--mono);
+      font-size: 0.58rem;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
-      color: rgba(240,236,226,0.4);
+      color: var(--ink-70);
     }
 
-    .scroll-hint {
-      font-family: 'Space Mono', monospace;
-      font-size: 0.62rem;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: rgba(240,236,226,0.3);
-      writing-mode: vertical-rl;
-    }
+    .scroll-hint { transform: rotate(-4deg); white-space: nowrap; }
+    .scroll-hint::after { content: ' ↓'; display: inline-block; animation: nudge 1.2s ease-in-out infinite; }
 
-    /* ── SECTION BASE ── */
+    /* ── SECTIONS ── */
     section {
-      padding: 6rem 3rem;
-      border-top: 1px solid var(--border);
+      padding: 6rem 3rem 6rem 4.5rem;
+      position: relative;
+      z-index: 1;
+      counter-increment: stage;
     }
+    body { counter-reset: stage; }
 
     .section-label {
-      font-family: 'Space Mono', monospace;
-      font-size: 0.65rem;
-      letter-spacing: 0.25em;
-      text-transform: uppercase;
-      color: var(--yellow);
-      margin-bottom: 3rem;
       display: flex;
       align-items: center;
-      gap: 1rem;
+      gap: 0.75rem;
+      margin-bottom: 2.5rem;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
     }
-
+    .section-label::before {
+      content: 'STAGE 0' counter(stage);
+      background: var(--ink);
+      color: var(--hl);
+      padding: 0.35rem 0.65rem;
+      letter-spacing: 0.1em;
+    }
     .section-label::after {
       content: '';
       flex: 1;
-      max-width: 4rem;
-      height: 1px;
-      background: var(--yellow);
-      opacity: 0.4;
+      height: 2px;
+      background: repeating-linear-gradient(90deg, var(--ink) 0 8px, transparent 8px 14px);
+      opacity: 0.35;
     }
 
     h2 {
-      font-family: 'Bebas Neue', sans-serif;
-      font-size: clamp(2.5rem, 6vw, 5rem);
-      letter-spacing: 0.03em;
-      line-height: 1;
-      margin-bottom: 2rem;
+      font-family: var(--display);
+      font-weight: 400;
+      font-size: clamp(2.3rem, 5.5vw, 4.4rem);
+      line-height: 0.95;
+      margin-bottom: 1.75rem;
+      color: var(--ink);
     }
+    h2 span { text-shadow: 3px 3px 0 var(--ink); }
 
-    /* ── FEATURED PROJECT: STICKMAN ── */
-    .featured {
-      background: var(--card-bg);
+    .prose p {
+      color: var(--ink-70);
+      margin-bottom: 1.25rem;
+      max-width: 600px;
     }
+    .prose p em { color: var(--ink); font-style: italic; }
 
+    .tag-row { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 1.75rem; }
+    .tag {
+      font-family: var(--mono);
+      font-size: 0.6rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 0.3rem 0.6rem;
+      border: 1.5px solid var(--ink);
+      background: var(--paper-hi);
+    }
+    .tag.highlight { background: var(--hl); font-weight: 600; }
+
+    /* ── FEATURED: STICKMAN BATTLEGROUND ── */
     .featured-inner {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 5rem;
+      gap: 4.5rem;
       align-items: center;
     }
+    .featured h2 span { color: var(--red); }
 
-    .featured-text h2 { color: var(--offwhite); }
-    .featured-text h2 span { color: var(--yellow); }
-
-    .featured-text p {
-      color: rgba(240,236,226,0.7);
-      line-height: 1.8;
-      margin-bottom: 1.5rem;
-      font-size: 0.95rem;
+    .card-hand { position: relative; padding-top: 2.25rem; }
+    .card-hand > .hand {
+      position: absolute;
+      top: 0; right: 0.5rem;
+      transform: rotate(3deg);
     }
-
-    .featured-text p em {
-      color: var(--offwhite);
-      font-style: italic;
-    }
-
-    .tag-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-      margin-bottom: 2rem;
-    }
-
-    .tag {
-      font-family: 'Space Mono', monospace;
-      font-size: 0.6rem;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      padding: 0.3rem 0.7rem;
-      border: 1px solid var(--border);
-      color: rgba(240,236,226,0.5);
-    }
-
-    .tag.highlight { border-color: var(--yellow); color: var(--yellow); }
-
     .card-showcase {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 0.75rem;
+      gap: 1.1rem;
+    }
+    .card-img {
+      aspect-ratio: 2 / 3;
+      background: var(--paper-hi);
+      border: 2px solid var(--ink);
+      padding: 5px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.25s cubic-bezier(.3,1.6,.5,1), box-shadow 0.25s;
       position: relative;
     }
-
-    .card-showcase::before {
-      content: 'CARD PREVIEW';
-      position: absolute;
-      top: -1.5rem;
-      right: 0;
-      font-family: 'Space Mono', monospace;
-      font-size: 0.55rem;
-      letter-spacing: 0.15em;
-      color: rgba(240,236,226,0.2);
-    }
-
-    .card-img {
-      aspect-ratio: 2/3;
-      background: var(--border);
-      overflow: hidden;
-      transition: transform 0.3s, box-shadow 0.3s;
-    }
-
+    .card-img:nth-child(1) { transform: rotate(-4deg); }
+    .card-img:nth-child(2) { transform: rotate(2deg) translateY(10px); }
+    .card-img:nth-child(3) { transform: rotate(-1.5deg); }
+    .card-img:nth-child(4) { transform: rotate(3deg); }
+    .card-img:nth-child(5) { transform: rotate(-2.5deg) translateY(10px); }
+    .card-img:nth-child(6) { transform: rotate(1.5deg); }
     .card-img:hover {
-      transform: translateY(-4px) rotate(1deg);
-      box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+      transform: rotate(0) translateY(-10px) scale(1.06);
+      box-shadow: 10px 12px 0 var(--ink);
+      z-index: 2;
     }
-
     .card-img img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       object-position: center top;
-      filter: saturate(0.9);
-      transition: filter 0.3s;
+      display: block;
     }
 
-    .card-img:hover img { filter: saturate(1.2); }
-
-    /* ── PLAYABLE GAME ── */
-    .game-section {
-      background: var(--black);
-    }
-
+    /* ── PLAYABLE ── */
     .game-inner {
       display: grid;
-      grid-template-columns: 1fr 2fr;
+      grid-template-columns: 1fr 1.6fr;
       gap: 4rem;
       align-items: start;
     }
+    .game-section h2 span { color: var(--green); }
 
-    .game-meta h2 { color: var(--offwhite); }
-    .game-meta h2 span { color: var(--green); }
-
-    .game-meta p {
-      color: rgba(240,236,226,0.7);
-      line-height: 1.8;
-      font-size: 0.95rem;
-      margin-bottom: 1.5rem;
+    .console {
+      background: var(--ink);
+      border-radius: 18px 18px 40px 40px;
+      padding: 1rem 1rem 1.25rem;
+      box-shadow: 8px 8px 0 var(--red);
     }
-
-    .game-frame {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      overflow: hidden;
-      position: relative;
-    }
-
-    .game-frame::before {
-      content: '▶ PLAYABLE DEMO';
-      display: block;
-      background: var(--green);
-      color: var(--black);
-      font-family: 'Space Mono', monospace;
-      font-size: 0.62rem;
-      font-weight: 700;
-      letter-spacing: 0.15em;
-      padding: 0.4rem 1rem;
-    }
-
-    .game-frame iframe {
-      display: block;
-      width: 100%;
-      height: 420px;
-      border: none;
-      background: #000;
-    }
-
-    /* ── MUSIC ── */
-    .music-section {
-      background: var(--card-bg);
-    }
-
-    .music-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 1px;
-      background: var(--border);
-      border: 1px solid var(--border);
-      margin-top: 3rem;
-    }
-
-    .track {
-      background: var(--card-bg);
-      padding: 1.5rem;
-      transition: background 0.2s;
-      cursor: pointer;
-      text-decoration: none;
-      color: inherit;
-      display: block;
-    }
-
-    .track:hover { background: #1e1e1e; }
-
-    .track-num {
-      font-family: 'Bebas Neue', sans-serif;
-      font-size: 1.5rem;
-      color: rgba(240,236,226,0.1);
-      margin-bottom: 0.5rem;
-      line-height: 1;
-    }
-
-    .track-name {
-      font-size: 0.88rem;
-      font-weight: 500;
-      color: var(--offwhite);
-      margin-bottom: 0.25rem;
-      line-height: 1.3;
-    }
-
-    .track-type {
-      font-family: 'Space Mono', monospace;
-      font-size: 0.6rem;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: rgba(240,236,226,0.3);
-    }
-
-    .track:hover .track-name { color: var(--yellow); }
-
-    .music-note {
-      font-family: 'Space Mono', monospace;
-      font-size: 0.7rem;
-      color: rgba(240,236,226,0.35);
-      margin-top: 2rem;
-      line-height: 1.7;
-    }
-
-    /* ── SCRATCH / ENGINES ── */
-    .scratch-section { background: var(--black); }
-
-    .scratch-inner {
-      display: grid;
-      grid-template-columns: 3fr 2fr;
-      gap: 5rem;
-      align-items: start;
-    }
-
-    .scratch-text h2 span { color: var(--blue); }
-
-    .scratch-text p {
-      color: rgba(240,236,226,0.7);
-      line-height: 1.8;
-      font-size: 0.95rem;
-      margin-bottom: 1.5rem;
-    }
-
-    .scratch-stat-block {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      padding: 2rem;
-      display: flex;
-      flex-direction: column;
-      gap: 1.5rem;
-      position: sticky;
-      top: 2rem;
-    }
-
-    .scratch-stat-block h3 {
-      font-family: 'Space Mono', monospace;
-      font-size: 0.65rem;
-      letter-spacing: 0.15em;
-      text-transform: uppercase;
-      color: rgba(240,236,226,0.35);
-      margin-bottom: 0.25rem;
-    }
-
-    .big-num {
-      font-family: 'Bebas Neue', sans-serif;
-      font-size: 3.5rem;
-      line-height: 1;
-      color: var(--blue);
-    }
-
-    .scratch-stat-block p {
-      font-size: 0.85rem;
-      color: rgba(240,236,226,0.6);
-      line-height: 1.6;
-    }
-
-    /* ── MENTORSHIP / COMMUNITY ── */
-    .community-section {
-      background: var(--card-bg);
-    }
-
-    .community-inner {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 4rem;
-    }
-
-    .community-card {
-      border: 1px solid var(--border);
-      padding: 2rem;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .community-card::before {
-      content: '';
-      position: absolute;
-      top: 0; left: 0;
-      width: 3px; height: 100%;
-    }
-
-    .community-card.yellow::before { background: var(--yellow); }
-    .community-card.purple::before { background: var(--purple); }
-    .community-card.red::before { background: var(--red); }
-    .community-card.green::before { background: var(--green); }
-
-    .community-card h3 {
-      font-family: 'Bebas Neue', sans-serif;
-      font-size: 1.5rem;
-      letter-spacing: 0.05em;
-      margin-bottom: 0.75rem;
-    }
-
-    .community-card p {
-      font-size: 0.88rem;
-      color: rgba(240,236,226,0.65);
-      line-height: 1.7;
-    }
-
-    .community-card .card-tag {
-      font-family: 'Space Mono', monospace;
-      font-size: 0.58rem;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      margin-bottom: 1rem;
-      opacity: 0.4;
-    }
-
-    /* ── NEXT CHAPTER ── */
-    .next-section {
-      background: var(--black);
-      text-align: center;
-      padding: 8rem 3rem;
-    }
-
-    .next-section .section-label { justify-content: center; }
-    .next-section .section-label::after { max-width: 2rem; }
-
-    .next-section h2 {
-      font-size: clamp(3rem, 8vw, 7rem);
-      margin-bottom: 1.5rem;
-    }
-
-    .next-section h2 span { color: var(--yellow); }
-
-    .next-section p {
-      max-width: 500px;
-      margin: 0 auto 3rem;
-      color: rgba(240,236,226,0.6);
-      line-height: 1.8;
-    }
-
-    /* ── FOOTER ── */
-    footer {
-      border-top: 1px solid var(--border);
-      padding: 2rem 3rem;
+    .console-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-family: 'Space Mono', monospace;
+      padding: 0 0.4rem 0.8rem;
+      font-family: var(--mono);
       font-size: 0.62rem;
-      color: rgba(240,236,226,0.25);
-      letter-spacing: 0.08em;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      color: var(--green);
     }
-
-    .footer-links {
+    .console-bar .blink { animation: blink 1s steps(2) infinite; }
+    .console-bar .leds { display: flex; gap: 6px; }
+    .console-bar .leds i { width: 9px; height: 9px; border-radius: 50%; background: var(--red); display: block; }
+    .console-bar .leds i:nth-child(2) { background: var(--hl); }
+    .console-bar .leds i:nth-child(3) { background: var(--green); }
+    .screen {
+      border: 3px solid #000;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #000;
+      aspect-ratio: 485 / 402;
+    }
+    .screen iframe { display: block; width: 100%; height: 100%; border: 0; }
+    .console-pad {
       display: flex;
-      gap: 2rem;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 1.5rem 0;
     }
+    .dpad {
+      width: 46px; height: 46px; position: relative;
+    }
+    .dpad::before, .dpad::after {
+      content: ''; position: absolute; background: #2c2b55; border-radius: 3px;
+    }
+    .dpad::before { left: 15px; top: 0; width: 16px; height: 46px; }
+    .dpad::after { top: 15px; left: 0; width: 46px; height: 16px; }
+    .ab { display: flex; gap: 12px; }
+    .ab i { width: 26px; height: 26px; border-radius: 50%; background: var(--red); display: block; box-shadow: inset -3px -3px 0 rgba(0,0,0,0.25); }
+    .ab i:last-child { background: var(--blue); transform: translateY(-10px); }
 
-    .footer-links a {
-      color: rgba(240,236,226,0.25);
+    /* ── MUSIC: SOUND TEST ── */
+    .music-section h2 span { color: var(--blue); }
+    .sound-test {
+      margin-top: 2.5rem;
+      background: var(--ink);
+      color: var(--paper);
+      border: 2px solid var(--ink);
+      box-shadow: 8px 8px 0 var(--blue);
+      padding: 1.5rem 1.5rem 1.25rem;
+    }
+    .sound-test-head {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--display);
+      font-size: 1.1rem;
+      color: var(--hl);
+      padding-bottom: 1rem;
+      margin-bottom: 0.5rem;
+      border-bottom: 2px dashed rgba(243,238,223,0.25);
+    }
+    .sound-test-head small { font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.12em; color: rgba(243,238,223,0.5); align-self: center; }
+    .music-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      column-gap: 2.5rem;
+    }
+    .track {
+      display: grid;
+      grid-template-columns: 1.2rem 2.2rem 1fr auto;
+      align-items: baseline;
+      gap: 0.4rem;
+      padding: 0.7rem 0.4rem;
       text-decoration: none;
-      transition: color 0.2s;
+      color: var(--paper);
+      border-bottom: 1px solid rgba(243,238,223,0.1);
+      transition: background 0.12s, color 0.12s;
     }
-
-    .footer-links a:hover { color: var(--yellow); }
-
-    /* ── ANIMATIONS ── */
-    @keyframes fadeDown {
-      from { opacity: 0; transform: translateY(-20px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(30px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* ── SCROLLFADE ── */
-    .reveal {
+    .track::before {
+      content: '▶';
+      color: var(--hl);
+      font-size: 0.7rem;
       opacity: 0;
-      transform: translateY(24px);
-      transition: opacity 0.7s ease, transform 0.7s ease;
+      transform: translateX(-4px);
+      transition: opacity 0.12s, transform 0.12s;
+    }
+    .track:hover, .track:focus-visible { background: rgba(255,225,77,0.1); outline: none; }
+    .track:hover::before, .track:focus-visible::before { opacity: 1; transform: none; animation: blink 0.8s steps(2) infinite; }
+    .track-num { font-family: var(--mono); font-size: 0.72rem; color: rgba(243,238,223,0.4); }
+    .track-name { font-weight: 700; font-size: 0.98rem; line-height: 1.3; }
+    .track:hover .track-name { color: var(--hl); }
+    .track-type {
+      font-family: var(--mono);
+      font-size: 0.56rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(243,238,223,0.5);
+      text-align: right;
+    }
+    .track.all .track-name, .track.all .track-num { color: var(--hl); }
+    .music-note {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      line-height: 1.8;
+      color: var(--ink-70);
+      margin-top: 2rem;
+      max-width: 640px;
     }
 
-    .reveal.visible {
-      opacity: 1;
-      transform: translateY(0);
+    /* ── ENGINES ── */
+    .scratch-inner {
+      display: grid;
+      grid-template-columns: 3fr 2fr;
+      gap: 4.5rem;
+      align-items: start;
+    }
+    .scratch-section h2 span { color: var(--orange); }
+    .quote {
+      display: block;
+      margin-top: 0.75rem;
+      padding: 0.9rem 1.1rem;
+      background: var(--paper-hi);
+      border: 2px solid var(--ink);
+      border-radius: 14px 14px 14px 2px;
+      font-family: var(--hand);
+      font-style: normal;
+      color: var(--ink);
+      transform: rotate(-1deg);
+      max-width: 440px;
+    }
+    .quote br + * { display: block; }
+
+    .inventory {
+      background: var(--paper-hi);
+      border: 2px solid var(--ink);
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 2rem;
+    }
+    .inventory-head {
+      background: var(--orange);
+      border-bottom: 2px solid var(--ink);
+      padding: 0.5rem 1rem;
+      font-family: var(--mono);
+      font-size: 0.62rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    .inventory > div { padding: 1.25rem 1.5rem; }
+    .inventory > div + div { border-top: 2px dashed rgba(23,22,58,0.2); }
+    .inventory h3 {
+      font-family: var(--mono);
+      font-size: 0.6rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-45);
+      margin-bottom: 0.35rem;
+    }
+    .big-num { font-family: var(--display); font-size: 3.6rem; line-height: 1; color: var(--orange); text-shadow: 3px 3px 0 var(--ink); }
+    .inventory p { font-size: 0.92rem; color: var(--ink-70); line-height: 1.6; }
+    .inventory p em { color: var(--ink); font-style: normal; font-weight: 700; }
+    .inventory .tools { font-family: var(--mono); font-size: 0.72rem; }
+    .inventory .tools span { background: var(--hl); color: var(--ink); padding: 0 0.2em; }
+
+    /* ── COMMUNITY: ACHIEVEMENTS ── */
+    .community-section h2 span { color: var(--red); }
+    .community-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.75rem;
+      margin-top: 2.5rem;
+    }
+    .community-card {
+      background: var(--paper-hi);
+      border: 2px solid var(--ink);
+      box-shadow: var(--shadow-sm);
+      padding: 1.6rem 1.6rem 1.6rem 5.25rem;
+      position: relative;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .community-card:hover { transform: translate(-2px, -2px); box-shadow: var(--shadow); }
+    .community-card::before {
+      content: '★';
+      position: absolute;
+      left: 1.4rem; top: 1.5rem;
+      width: 2.6rem; height: 2.6rem;
+      display: grid; place-items: center;
+      border: 2px solid var(--ink);
+      border-radius: 50%;
+      font-size: 1.2rem;
+      color: var(--ink);
+    }
+    .community-card.yellow::before { background: var(--hl); content: '★'; }
+    .community-card.purple::before { background: var(--blue); color: var(--paper-hi); content: '◆'; }
+    .community-card.red::before { background: var(--red); color: var(--paper-hi); content: '▲'; }
+    .community-card.green::before { background: var(--green); color: var(--paper-hi); content: '●'; }
+    .card-tag {
+      font-family: var(--mono);
+      font-size: 0.58rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-45);
+      margin-bottom: 0.35rem;
+    }
+    .community-card h3 {
+      font-family: var(--display);
+      font-weight: 400;
+      font-size: 1.3rem;
+      line-height: 1.1;
+      margin-bottom: 0.6rem;
+    }
+    .community-card p { font-size: 0.93rem; color: var(--ink-70); line-height: 1.65; }
+
+    /* ── NEXT STAGE ── */
+    .next-section { text-align: center; padding: 8rem 3rem; }
+    .next-section .section-label { justify-content: center; }
+    .next-section .section-label::after { display: none; }
+    .next-section h2 { font-size: clamp(2.8rem, 8vw, 6.5rem); }
+    .next-section h2 span { color: var(--red); }
+    .next-section p { max-width: 520px; margin: 0 auto 2.5rem; color: var(--ink-70); }
+    .next-section .btn-row { justify-content: center; }
+    .continue {
+      font-family: var(--display);
+      font-size: 1rem;
+      margin-bottom: 1.25rem;
+      letter-spacing: 0.04em;
+    }
+    .continue b { color: var(--red); font-weight: 400; animation: blink 1s steps(2) infinite; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--ink);
+      color: rgba(243,238,223,0.6);
+      padding: 1.75rem 3rem 1.75rem 4.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      font-family: var(--mono);
+      font-size: 0.62rem;
+      letter-spacing: 0.06em;
+      position: relative;
+      z-index: 1;
+    }
+    .footer-links { display: flex; gap: 1.5rem; flex-wrap: wrap; }
+    .footer-links a { text-decoration: none; transition: color 0.15s; }
+    .footer-links a:hover { color: var(--hl); }
+
+    /* ── MOTION ── */
+    @keyframes rise { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
+    @keyframes drop { from { opacity: 0; transform: translateY(-16px); } to { opacity: 1; transform: none; } }
+    @keyframes pop { 0% { opacity: 0; transform: scale(0.85) rotate(-6deg); } 70% { transform: scale(1.04) rotate(3deg); } 100% { opacity: 1; transform: rotate(2deg); } }
+    @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+    @keyframes jab { 0%, 60%, 100% { transform: translateX(0); } 70% { transform: translateX(14px); } }
+    @keyframes blink { 50% { opacity: 0; } }
+    @keyframes nudge { 50% { transform: translateY(4px); } }
+
+    .load { animation: rise 0.7s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--d, 0) * 110ms); }
+    .header-top.load { animation-name: drop; }
+    .doodle.load { animation-name: pop; animation-duration: 0.8s; }
+
+    .js .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.7s ease, transform 0.7s cubic-bezier(.2,.8,.2,1); }
+    .js .reveal.visible { opacity: 1; transform: none; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .js .reveal { opacity: 1; transform: none; }
     }
 
     /* ── RESPONSIVE ── */
     @media (max-width: 900px) {
-      header, section { padding: 4rem 1.5rem; }
-      .featured-inner,
-      .game-inner,
-      .scratch-inner,
-      .community-inner { grid-template-columns: 1fr; gap: 2.5rem; }
-      .stat-row { gap: 1.5rem; }
-      .card-showcase { grid-template-columns: repeat(3, 1fr); }
-      footer { flex-direction: column; gap: 1rem; text-align: center; }
+      body::before { left: 0.9rem; }
+      header, section { padding: 4rem 1.5rem 4rem 2.25rem; }
+      .hero, .featured-inner, .game-inner, .scratch-inner, .community-inner { grid-template-columns: 1fr; gap: 2.5rem; }
+      .doodle { max-width: 220px; }
+      .music-grid { grid-template-columns: 1fr; }
+      .header-bottom { flex-direction: column; align-items: flex-start; }
+      .inventory { position: static; }
+      footer { flex-direction: column; text-align: center; padding: 2rem 1.5rem; }
       nav { display: none; }
+    }
+    @media (max-width: 520px) {
+      .stat { min-width: calc(50% - 0.5rem); }
+      .community-card { padding-left: 1.6rem; padding-top: 4.6rem; }
+      .track { grid-template-columns: 1rem 1.8rem 1fr; }
+      .track-type { grid-column: 3; text-align: left; }
     }
   </style>
 </head>
 <body>
+  <script>document.documentElement.classList.add('js');</script>
 
   <!-- ══════════ HEADER ══════════ -->
   <header>
-    <div class="header-top">
+    <div class="header-top load">
       <span class="logo">Osei Bennu ✦ Portfolio</span>
       <nav>
         <a href="#games">Games</a>
@@ -668,43 +697,65 @@
     </div>
 
     <div class="hero">
-      <div class="hero-label">Game Designer & Developer</div>
-      <h1>OSEI<span>BENNU</span></h1>
-      <p class="hero-bio">
-        I make games. Lots of them — like, <em>a lot</em> of them.
-        Systems designer, world builder, composer, sprite wrangler, 
-        and occasional card game anarchist. I build the mechanics, 
-        write the jokes, compose the music, and ship the thing.
-        Currently incoming at <em>Bowie State University</em>,
-        VR &amp; Gaming (CS), Fall 2026.
-      </p>
-      <div class="hero-cta">
-        <a href="https://scratch.mit.edu/users/ClasyBoi/" target="_blank" class="btn btn-primary">View My Games ↗</a>
-        <a href="https://soundcloud.com/classiest-boi-alive" target="_blank" class="btn btn-ghost">Hear My Music ↗</a>
-        <a href="https://www.kickstarter.com/projects/bennubrothers/stickman-battleground-a-kid-made-card-based-combat-rpg" target="_blank" class="btn btn-ghost">Kickstarter ↗</a>
+      <div>
+        <div class="hero-label load" style="--d:1">Game Designer & Developer</div>
+        <h1 class="load" style="--d:2">OSEI<span>BENNU</span></h1>
+        <p class="hero-bio load" style="--d:3">
+          I make games for fun, it's my first language. I'm a systems designer,
+          world builder, composer, sprite artist, and occasional card game anarchist.
+          I build the mechanics, write the jokes, compose the music, and ship it all
+          by myself. Currently at <em class="hl">Bowie State University</em>,
+          majoring in Interactive Media, Entertainment &amp; Gaming (IMEG).
+        </p>
+        <div class="btn-row load" style="--d:4">
+          <a href="https://scratch.mit.edu/users/ClasyBoi/" target="_blank" class="btn btn-primary">View My Games ↗</a>
+          <a href="https://soundcloud.com/classiest-boi-alive" target="_blank" class="btn btn-ghost">Hear My Music ↗</a>
+          <a href="https://www.kickstarter.com/projects/bennubrothers/stickman-battleground-a-kid-made-card-based-combat-rpg" target="_blank" class="btn btn-ghost">Kickstarter ↗</a>
+        </div>
+      </div>
+
+      <div class="doodle load" style="--d:5" aria-hidden="true">
+        <svg viewBox="0 0 200 250" fill="none" stroke="#17163a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+          <g class="stick">
+            <circle cx="96" cy="48" r="24" fill="#fbf8ef" />
+            <path d="M88 44 l4 1 M102 44 l4 1" stroke-width="4" />
+            <path d="M89 57 q7 4 14 0" stroke-width="3.5" />
+            <path d="M96 72 Q98 115 94 152" />
+            <path d="M94 152 L66 228 M94 152 L132 224" />
+            <path d="M66 228 l-14 2 M132 224 l14 3" />
+            <path d="M96 96 L70 112 L76 84" />
+            <circle cx="77" cy="80" r="11" fill="#2546ff" />
+            <g class="jab">
+              <path d="M96 94 L128 102 L142 82" />
+              <circle cx="146" cy="78" r="13" fill="#ff3b2f" />
+              <path d="M166 66 l14 -6 M168 80 h16 M166 94 l14 6" stroke="#ff3b2f" stroke-width="3.5" />
+            </g>
+          </g>
+          <path d="M30 236 H176" stroke-width="3" stroke-dasharray="2 9" />
+        </svg>
       </div>
     </div>
 
     <div class="header-bottom">
       <div class="stat-row">
-        <div class="stat">
-          <span class="stat-num">74+</span>
+        <div class="stat load" style="--d:6">
+          <span class="stat-num">75+</span>
           <span class="stat-label">Games Created</span>
         </div>
-        <div class="stat">
+        <div class="stat load" style="--d:7">
           <span class="stat-num">10+</span>
           <span class="stat-label">Tracks Composed</span>
         </div>
-        <div class="stat">
+        <div class="stat load" style="--d:8">
           <span class="stat-num">1</span>
           <span class="stat-label">Film Fest Showcase</span>
         </div>
-        <div class="stat">
+        <div class="stat load" style="--d:9">
           <span class="stat-num">∞</span>
           <span class="stat-label">Card Game Chaos</span>
         </div>
       </div>
-      <span class="scroll-hint">Scroll to explore</span>
+      <span class="scroll-hint hand load" style="--d:10">Scroll to explore</span>
     </div>
   </header>
 
@@ -713,7 +764,7 @@
   <section class="featured" id="games">
     <div class="section-label">Featured Project</div>
     <div class="featured-inner reveal">
-      <div class="featured-text">
+      <div class="prose">
         <h2>STICKMAN<br /><span>BATTLEGROUND</span></h2>
         <div class="tag-row">
           <span class="tag highlight">Card Game</span>
@@ -723,13 +774,13 @@
           <span class="tag">Age 14</span>
         </div>
         <p>
-          A fully original card-based combat RPG — <em>designed, illustrated, 
-          and written entirely from scratch</em> in 9th grade. 
-          Characters have interlocking abilities, status effects, and 
-          enough mechanical depth to reward real strategy.
+          An original card-based combat RPG — <em>designed, illustrated,
+          and written entirely from scratch</em> in 9th grade.
+          The characters have interlocking abilities, status effects, and
+          enough mechanical depth to reward real strategy through their variety.
         </p>
         <p>
-          The game features characters like The Fancy Man 
+          The game features characters like The Fancy Man
           (<em>"Fancy Man is my name, Duplication is my game!"</em>),
           The Supporter (<em>"For legal reasons I cannot tell you that I'm a doctor"</em>),
           and Glob — a shapeshifting monster whose method is listed as
@@ -742,29 +793,28 @@
            target="_blank" class="btn btn-ghost">View on Kickstarter ↗</a>
       </div>
 
-      <div class="card-showcase">
-        <!-- Six card slots — uses card images from the iCloud folder names we saw -->
-        <div class="card-img" title="Annoyance Expert">
-          <img src="images/Annoyance_Expert_(Being_Annoying)_Card.jpg" alt="The Annoyance Expert Card" />
+      <div class="card-hand">
+        <span class="hand">card preview ↓</span>
+        <div class="card-showcase">
+          <div class="card-img" title="Annoyance Expert">
+            <img src="images/Annoyance_Expert_(Being_Annoying)_Card.jpg" alt="The Annoyance Expert Card" />
+          </div>
+          <div class="card-img" title="Being Unsettling">
+            <img src="images/Being_Unsettling_Card.jpg" alt="Being Unsettling" />
+          </div>
+          <div class="card-img" title="The Fancy Man">
+            <img src="images/What's_A_Medical_License_Card.jpg" alt="The A Medical Liscense card" />
+          </div>
+          <div class="card-img" title="Supersonic Kick">
+            <img src="images/Supersonic_Krane_Kick_Card.jpg" alt="The Supersonic Kick card" />
+          </div>
+          <div class="card-img" title="Unreliable Junk Food">
+            <img src="images/Unreliable_Junk-food_Card.jpg" alt="The Junk Food card" />
+          </div>
+          <div class="card-img" title="Random Fire Accident">
+            <img src="images/Fire_Accident_Card.jpg" alt="The Fire Accident card" />
+          </div>
         </div>
-        <div class="card-img" title="Being Unsettling">
-          <img src="images/Being_Unsettling_Card.jpg" alt="Being Unsettling" />
-        </div>
-        <div class="card-img" title="The Fancy Man">
-          <img src="images/What's_A_Medical_License_Card.jpg" alt="The A Medical Liscense card" />
-        </div>
-        <div class="card-img" title="Supersonic Kick">
-          <img src="images/Supersonic_Krane_Kick_Card.jpg" alt="The Supersonic Kick card" />
-        </div>
-        <div class="card-img" title="Unreliable Junk Food">
-          <img src="images/Unreliable_Junk-food_Card.jpg" alt="The Junk Food card" />
-        </div>
-        <div class="card-img" title="Random Fire Accident">
-          <img src="images/Fire_Accident_Card.jpg" alt="The Fire Accident card" />
-        </div>
-        <p style="grid-column:1/-1; font-family:'Space Mono',monospace; font-size:0.58rem; color:rgba(240,236,226,0.25); letter-spacing:0.08em; margin-top:0.5rem;">
-          → Replace placeholders with actual card images when deploying
-        </p>
       </div>
     </div>
   </section>
@@ -774,7 +824,7 @@
   <section class="game-section" id="playable">
     <div class="section-label">Play It Now</div>
     <div class="game-inner reveal">
-      <div class="game-meta">
+      <div class="prose">
         <h2>SUPER<br /><span>BOXING ENGINE</span></h2>
         <div class="tag-row">
           <span class="tag highlight">Scratch</span>
@@ -783,29 +833,37 @@
           <span class="tag">CineTech 2024</span>
         </div>
         <p>
-          Selected for the Maryland Film Festival's CineTech Gaming &amp; 
-          Interactive Cinema Showcase — the only student work featured 
+          Selected for the Maryland Film Festival's CineTech Gaming &amp;
+          Interactive Cinema Showcase — the only student work featured
           alongside professional interactive media pieces.
         </p>
         <p>
-          Built in Scratch as a fully functional boxing engine. A hit at the showcase w/lines waiting to play! 
+          Built in Scratch as a fully functional boxing engine. A hit at the showcase w/lines waiting to play!
         </p>
-        <a href="https://scratch.mit.edu/projects/1147450432/" target="_blank" class="btn btn-ghost" style="margin-top:0.5rem;">
+        <a href="https://scratch.mit.edu/projects/1147450432/" target="_blank" class="btn btn-ghost">
           Open in Scratch ↗
         </a>
       </div>
 
-      <div class="game-frame">
-        <iframe
-          src="https://scratch.mit.edu/projects/1147450432/embed"
-          allowtransparency="true"
-          width="100%"
-          height="420"
-          frameborder="0"
-          scrolling="no"
-          allowfullscreen
-          title="Super Boxing Engine by Osei Bennu">
-        </iframe>
+      <div class="console">
+        <div class="console-bar">
+          <span><span class="blink">▶</span> PLAYABLE DEMO</span>
+          <span class="leds" aria-hidden="true"><i></i><i></i><i></i></span>
+        </div>
+        <div class="screen">
+          <iframe
+            src="https://scratch.mit.edu/projects/1147450432/embed"
+            allowtransparency="true"
+            frameborder="0"
+            scrolling="no"
+            allowfullscreen
+            title="Super Boxing Engine by Osei Bennu">
+          </iframe>
+        </div>
+        <div class="console-pad" aria-hidden="true">
+          <span class="dpad"></span>
+          <span class="ab"><i></i><i></i></span>
+        </div>
       </div>
     </div>
   </section>
@@ -814,69 +872,73 @@
   <!-- ══════════ MUSIC ══════════ -->
   <section class="music-section" id="music">
     <div class="section-label">Original Soundtracks</div>
-    <div class="reveal">
-      <h2>COMPOSED<br /><span style="color:var(--purple)">FOR GAMES</span></h2>
-      <p style="max-width:560px; color:rgba(240,236,226,0.65); line-height:1.8; font-size:0.95rem; margin-bottom:0.5rem;">
-        Every track written for a specific game context — boss fights, 
-        chase sequences, factory levels, haunted zones. 
-        Music composed as collaborator on team projects. All tracks written to spec for game levels, 
-      bossfights, and interactive sequences. 
-        The titles ("Rubber Duck Fever," "Boiled Eggs," "Admin Abuse V2") 
+    <div class="prose reveal">
+      <h2>COMPOSED<br /><span>FOR GAMES</span></h2>
+      <p>
+        Every track written for a specific game context — boss fights,
+        chase sequences, factory levels, haunted zones.
+        The titles ("Rubber Duck Fever," "Boiled Eggs," "Admin Abuse V2")
         are silly but descriptive, and completely intentional.
       </p>
     </div>
 
-    <div class="music-grid reveal">
-      <a href="https://soundcloud.com/classiest-boi-alive/admin-abuse-v2" target="_blank" class="track">
-        <div class="track-num">01</div>
-        <div class="track-name">Admin Abuse V2</div>
-        <div class="track-type">Bossfight Music</div>
-      </a>
-      <a href="https://soundcloud.com/classiest-boi-alive/paranormal-instigation" target="_blank" class="track">
-        <div class="track-num">02</div>
-        <div class="track-name">Paranormal Instigation</div>
-        <div class="track-type">Atmospheric</div>
-      </a>
-      <a href="https://soundcloud.com/classiest-boi-alive/bit-ruins" target="_blank" class="track">
-        <div class="track-num">03</div>
-        <div class="track-name">Bit Ruins</div>
-        <div class="track-type">Stage Theme</div>
-      </a>
-      <a href="https://soundcloud.com/classiest-boi-alive/rubber-duck-fever-factory-8" target="_blank" class="track">
-        <div class="track-num">04</div>
-        <div class="track-name">Rubber Duck Fever</div>
-        <div class="track-type">Factory Level</div>
-      </a>
-      <a href="https://soundcloud.com/classiest-boi-alive/gameshow-boast" target="_blank" class="track">
-        <div class="track-num">05</div>
-        <div class="track-name">Gameshow Boast</div>
-        <div class="track-type">Theme Music</div>
-      </a>
-      <a href="https://soundcloud.com/classiest-boi-alive/lost-wax-lost-guys-chase-theme" target="_blank" class="track">
-        <div class="track-num">06</div>
-        <div class="track-name">Lost Wax</div>
-        <div class="track-type">Chase Theme</div>
-      </a>
-      <a href="https://soundcloud.com/classiest-boi-alive/deep-friend-duck-rgohide-seek-9" target="_blank" class="track">
-        <div class="track-num">07</div>
-        <div class="track-name">Deep Fried Duck</div>
-        <div class="track-type">Hide &amp; Seek</div>
-      </a>
-      <a href="https://soundcloud.com/classiest-boi-alive/psychic-island-remix" target="_blank" class="track">
-        <div class="track-num">08</div>
-        <div class="track-name">Psychic Island Remix</div>
-        <div class="track-type">Remix</div>
-      </a>
-      <a href="https://soundcloud.com/classiest-boi-alive" target="_blank" class="track" style="background:#111">
-        <div class="track-num" style="color:rgba(245,217,10,0.3)">→</div>
-        <div class="track-name" style="color:var(--yellow)">All Tracks on SoundCloud</div>
-        <div class="track-type">Full Catalog</div>
-      </a>
+    <div class="sound-test reveal">
+      <div class="sound-test-head">
+        <span>SOUND TEST</span>
+        <small>SELECT A TRACK</small>
+      </div>
+      <div class="music-grid">
+        <a href="https://soundcloud.com/classiest-boi-alive/admin-abuse-v2" target="_blank" class="track">
+          <span class="track-num">01</span>
+          <span class="track-name">Admin Abuse V2</span>
+          <span class="track-type">Bossfight Music</span>
+        </a>
+        <a href="https://soundcloud.com/classiest-boi-alive/paranormal-instigation" target="_blank" class="track">
+          <span class="track-num">02</span>
+          <span class="track-name">Paranormal Instigation</span>
+          <span class="track-type">Atmospheric</span>
+        </a>
+        <a href="https://soundcloud.com/classiest-boi-alive/bit-ruins" target="_blank" class="track">
+          <span class="track-num">03</span>
+          <span class="track-name">Bit Ruins</span>
+          <span class="track-type">Stage Theme</span>
+        </a>
+        <a href="https://soundcloud.com/classiest-boi-alive/rubber-duck-fever-factory-8" target="_blank" class="track">
+          <span class="track-num">04</span>
+          <span class="track-name">Rubber Duck Fever</span>
+          <span class="track-type">Factory Level</span>
+        </a>
+        <a href="https://soundcloud.com/classiest-boi-alive/gameshow-boast" target="_blank" class="track">
+          <span class="track-num">05</span>
+          <span class="track-name">Gameshow Boast</span>
+          <span class="track-type">Theme Music</span>
+        </a>
+        <a href="https://soundcloud.com/classiest-boi-alive/lost-wax-lost-guys-chase-theme" target="_blank" class="track">
+          <span class="track-num">06</span>
+          <span class="track-name">Lost Wax</span>
+          <span class="track-type">Chase Theme</span>
+        </a>
+        <a href="https://soundcloud.com/classiest-boi-alive/deep-friend-duck-rgohide-seek-9" target="_blank" class="track">
+          <span class="track-num">07</span>
+          <span class="track-name">Deep Fried Duck</span>
+          <span class="track-type">Hide &amp; Seek</span>
+        </a>
+        <a href="https://soundcloud.com/classiest-boi-alive/psychic-island-remix" target="_blank" class="track">
+          <span class="track-num">08</span>
+          <span class="track-name">Psychic Island Remix</span>
+          <span class="track-type">Remix</span>
+        </a>
+        <a href="https://soundcloud.com/classiest-boi-alive" target="_blank" class="track all">
+          <span class="track-num">→</span>
+          <span class="track-name">All Tracks on SoundCloud</span>
+          <span class="track-type">Full Catalog</span>
+        </a>
+      </div>
     </div>
 
     <p class="music-note reveal">
-      Music composed as collaborator on team projects. All tracks written to spec for game levels, 
-      bossfights, and interactive sequences. 
+      Music composed as collaborator on team projects. All tracks written to spec for game levels,
+      bossfights, and interactive sequences.
     </p>
   </section>
 
@@ -885,50 +947,51 @@
   <section class="scratch-section" id="scratch">
     <div class="section-label">Game Engines & Projects</div>
     <div class="scratch-inner reveal">
-      <div class="scratch-text">
-        <h2>74 GAMES<br /><span>AND COUNTING</span></h2>
+      <div class="prose">
+        <h2>75 GAMES<br /><span>AND COUNTING</span></h2>
         <p>
-          The Scratch profile at ClasyBoi isn't a beginner's playground — 
-          it's an active R&amp;D lab. Over 74 projects including original games, 
-          reusable engines, and interactive tools that other developers have 
+          My Scratch profile ClasyBoi isn't a beginner's playground —
+          it's an active R&amp;D lab. It has over 75 projects including original games,
+          reusable engines, and interactive tools that other developers have
           built upon and remixed.
         </p>
         <p>
-          As part of an indie Roblox dev team that formed organically on Scratch, I 
-          contribute world design, movesets, sprite programming, and music 
-          depending on what the project needs. I believe good game dev is 
-          about filling gaps, not just claiming credit. 
+          As part of an indie Roblox dev team that formed organically on Scratch, I
+          contribute world design, movesets, sprite programming, and music
+          depending on what the project needs. I believe being a good game dev is
+          about filling gaps, not just claiming credit.
         </p>
         <p>
-          Currently building moveset systems in Roblox Studio. 
-          Also tutoring fellow developers in my Discord communities 
+          Currently building moveset systems in Roblox Studio.
+          Also tutoring fellow developers in my Discord communities
           on game design fundamentals.
-          <em style="color:rgba(240,236,226,0.9)">"He explains it better than most textbooks!" <br> --happy team member who never opened a textbook.</em>
+          <em class="quote">"He explains it better than most textbooks!" <br> --happy team member who never opened a textbook.</em>
         </p>
-        <div style="display:flex; gap:1rem; flex-wrap:wrap; margin-top:1.5rem;">
+        <div class="btn-row" style="margin-top:1.5rem;">
           <a href="https://scratch.mit.edu/users/ClasyBoi/" target="_blank" class="btn btn-ghost">Scratch Profile ↗</a>
-          <a href="#" target="_blank" class="btn btn-ghost" style="opacity:0.4; cursor:default;">Roblox Work (link TBA)</a>
+          <a href="#" class="btn btn-ghost btn-disabled" aria-disabled="true">Roblox Work (link TBA)</a>
         </div>
       </div>
 
-      <div class="scratch-stat-block">
+      <div class="inventory">
+        <div class="inventory-head">Inventory</div>
         <div>
           <h3>Projects Built</h3>
-          <div class="big-num">74+</div>
+          <div class="big-num">75+</div>
         </div>
-        <div style="border-top:1px solid var(--border); padding-top:1.5rem;">
+        <div>
           <h3>Recognition</h3>
-          <p>Maryland Film Festival<br />CineTech Showcase 2024<br /><em style="color:var(--offwhite); font-style:normal;">Only student work selected</em></p>
+          <p>Maryland Film Festival<br />CineTech Showcase 2024<br /><em>Only student work selected</em></p>
         </div>
-        <div style="border-top:1px solid var(--border); padding-top:1.5rem;">
+        <div>
           <h3>Community</h3>
           <p>IGDA Student Member<br />Indie Roblox Dev Team<br />Discord Game Dev Mentor</p>
         </div>
-        <div style="border-top:1px solid var(--border); padding-top:1.5rem;">
+        <div>
           <h3>Preferred Tools</h3>
-          <p style="font-family:'Space Mono',monospace; font-size:0.75rem; color:rgba(240,236,226,0.5);">
+          <p class="tools">
             Scratch · Roblox Studio<br />
-            <span style="color:var(--yellow)">+ Unity incoming (Bowie, 2026)</span>
+            <span>Loading... Unity + Godot</span>
           </p>
         </div>
       </div>
@@ -939,8 +1002,8 @@
   <!-- ══════════ COMMUNITY ══════════ -->
   <section class="community-section" id="community">
     <div class="section-label">Community & Credentials</div>
-    <h2 class="reveal">IN THE<br /><span style="color:var(--red)">ECOSYSTEM</span></h2>
-    <div class="community-inner" style="margin-top:3rem;">
+    <h2 class="reveal">IN THE<br /><span>ECOSYSTEM</span></h2>
+    <div class="community-inner">
       <div class="community-card yellow reveal">
         <div class="card-tag">Crowdfunding</div>
         <h3>Kickstarter Creator</h3>
@@ -949,7 +1012,7 @@
       <div class="community-card purple reveal">
         <div class="card-tag">Industry Membership</div>
         <h3>IGDA Student Member</h3>
-        <p>International Game Developers Association student member — finding out about events, networking with professionals, and staying current on industry trends well before college. Already in the room.</p>
+        <p>International Game Developers Association student member — finding out about events, networking with professionals, and staying current on industry trends. Already in the room.</p>
       </div>
       <div class="community-card red reveal">
         <div class="card-tag">Exhibition · 2024</div>
@@ -968,14 +1031,14 @@
   <!-- ══════════ NEXT CHAPTER ══════════ -->
   <section class="next-section">
     <div class="section-label">What's Next</div>
-    <h2>BOWIE STATE<br /><span>FALL 2026</span></h2>
-    <p>
-      Incoming freshman, BS in Virtual Reality &amp; Gaming (Computer Science track).
-      Joining a small, focused cohort to build games, XR experiences, 
-      and whatever comes next. Portfolio under active construction — 
-      check back often.
+    <h2 class="reveal">BOWIE STATE<br /><span>NOW PLAYING</span></h2>
+    <p class="reveal">
+      Freshman, majoring in Interactive Media, Entertainment &amp; Gaming (IMEG).
+      Building games, interactive experiences, and whatever comes next.
+      Portfolio under active construction — check back often.
     </p>
-    <div class="hero-cta" style="justify-content:center;">
+    <div class="continue reveal" aria-hidden="true">CONTINUE? <b>▶</b></div>
+    <div class="btn-row reveal">
       <a href="https://scratch.mit.edu/users/ClasyBoi/" target="_blank" class="btn btn-primary">Play My Games ↗</a>
       <a href="https://soundcloud.com/classiest-boi-alive" target="_blank" class="btn btn-ghost">Hear My Music ↗</a>
     </div>
@@ -995,17 +1058,23 @@
 
 
   <script>
-    // Scroll reveal
+    // Scroll reveal, staggered per batch
     const reveals = document.querySelectorAll('.reveal');
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry, i) => {
-        if (entry.isIntersecting) {
-          setTimeout(() => entry.target.classList.add('visible'), i * 80);
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.1 });
-    reveals.forEach(el => observer.observe(el));
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver((entries) => {
+        let i = 0;
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const delay = (i++) * 90;
+            setTimeout(() => entry.target.classList.add('visible'), delay);
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12 });
+      reveals.forEach(el => observer.observe(el));
+    } else {
+      reveals.forEach(el => el.classList.add('visible'));
+    }
   </script>
 
 </body>
